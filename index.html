@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>蔬菜报价登记系统</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;background:#f2f3f5;color:#1d1d1f;line-height:1.5}
+#app{max-width:1120px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:14px}
+.card-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.card-hd h1{font-size:1.2rem;font-weight:600;display:flex;align-items:center;gap:8px;color:#1d1d1f}
+.controls{display:flex;flex-wrap:wrap;gap:10px}
+.ctrl{display:flex;align-items:center;gap:6px}
+.ctrl label{font-size:.8rem;font-weight:500;color:#8e8e93;white-space:nowrap}
+.ctrl select,.ctrl input[type=date]{padding:8px 12px;border:1px solid #d1d1d6;border-radius:10px;background:#fff;color:#1d1d1f;font-size:.85rem;outline:none;cursor:pointer;transition:all .2s}
+.ctrl select:focus,.ctrl input[type=date]:focus{border-color:#007aff;box-shadow:0 0 0 3px rgba(0,122,255,.12)}
+.sm-title{font-size:.9rem;font-weight:600;color:#1d1d1f;margin-bottom:10px}
+.sm-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sm-row label{font-size:.82rem;color:#8e8e93;white-space:nowrap}
+.sm-row input[type=date]{padding:6px 10px;border:1px solid #d1d1d6;border-radius:8px;font-size:.85rem;outline:none;min-width:120px}
+.sm-row input[type=date]:focus{border-color:#007aff;box-shadow:0 0 0 3px rgba(0,122,255,.1)}
+.btn{padding:7px 18px;border:none;border-radius:10px;font-size:.85rem;cursor:pointer;font-weight:500;transition:all .2s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn-pri{background:#007aff;color:#fff}
+.btn-pri:hover{background:#0056cc}
+.btn-sec{background:#e5e5ea;color:#1d1d1f}
+.btn-sec:hover{background:#d1d1d6}
+.sm-res{display:none;margin-top:10px;max-height:360px;overflow-y:auto;border:1px solid #e5e5ea;border-radius:10px}
+.sm-res.show{display:block}
+.sm-res table{width:100%;border-collapse:collapse;font-size:.84rem}
+.sm-res th{background:#f8f8fa;position:sticky;top:0;padding:8px 12px;text-align:left;border-bottom:1px solid #e5e5ea;color:#1d1d1f;font-weight:600}
+.sm-res td{padding:7px 12px;border-bottom:1px solid #f0f0f2}
+.sm-res .gt td{font-weight:700;background:#f8f8fa;border-top:2px solid #d1d1d6;padding:10px 12px}
+.emp{padding:48px 20px;text-align:center;color:#8e8e93;font-size:.9rem}
+.emp strong{color:#1d1d1f}
+.fbar{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid #e5e5ea;gap:10px}
+.fbar .info{font-size:.8rem;color:#8e8e93}
+.fbar .info span{font-weight:600;color:#1d1d1f}
+.tw{overflow-x:auto}
+.tw table{width:100%;border-collapse:collapse;min-width:580px}
+.tw th{background:#f8f8fa;padding:10px 8px;font-size:.78rem;font-weight:600;color:#8e8e93;text-align:center;border-bottom:1px solid #e5e5ea;white-space:nowrap}
+.tw th:nth-child(2){text-align:left;padding-left:14px}
+.tw td{padding:6px 4px;border-bottom:1px solid #f0f0f2;vertical-align:middle}
+.tw tr:last-child td{border-bottom:none}
+.cid{width:36px;text-align:center;color:#c7c7cc;font-size:.76rem}
+.cv{min-width:130px}
+.cq{width:100px}
+.cp{width:100px}
+.cs{width:100px;text-align:right}
+.ca{width:40px;text-align:center}
+.tw select{width:100%;padding:6px 6px;border:1px solid #d1d1d6;border-radius:8px;font-size:.82rem;background:#fff;outline:none;cursor:pointer}
+.tw select:focus{border-color:#007aff}
+.tw input[type=number]{width:100%;padding:6px 4px;border:1px solid #d1d1d6;border-radius:8px;font-size:.82rem;text-align:center;outline:none}
+.tw input[type=number]:focus{border-color:#007aff;box-shadow:0 0 0 3px rgba(0,122,255,.08)}
+.sv{font-weight:600;color:#1d1d1f;font-size:.86rem;padding-right:12px;display:block;text-align:right}
+.dlb{background:none;border:none;color:#c7c7cc;font-size:1rem;cursor:pointer;padding:2px 6px;border-radius:6px}
+.dlb:hover{color:#ff3b30;background:#ffeae8}
+.ffoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 0;gap:8px;border-top:1px solid #e5e5ea}
+.addb{background:none;border:1px dashed #c7c7cc;color:#8e8e93;padding:7px 16px;border-radius:10px;font-size:.84rem;cursor:pointer}
+.addb:hover{border-color:#007aff;color:#007aff;background:rgba(0,122,255,.04)}
+.tbox{background:#1d1d1f;color:#fff;padding:8px 22px;border-radius:12px;font-size:1rem;font-weight:600}
+.tbox .amt{font-size:1.15rem;margin-left:4px}
+.mol{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.mol.show{display:flex}
+.mb{background:#fff;border-radius:16px;padding:28px 24px;max-width:360px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.15);animation:mi .2s ease}
+@keyframes mi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.mb h3{font-size:1rem;margin-bottom:14px;color:#1d1d1f}
+.mb input[type=text]{width:100%;padding:10px 14px;border:1px solid #d1d1d6;border-radius:10px;font-size:.9rem;outline:none;margin-bottom:16px}
+.mb input[type=text]:focus{border-color:#007aff;box-shadow:0 0 0 3px rgba(0,122,255,.08)}
+.ma{display:flex;gap:10px;justify-content:flex-end}
+@media(max-width:768px){
+#app{padding:10px}.card{padding:16px 18px}.card-hd h1{font-size:1.05rem;width:100%}
+.controls{width:100%;flex-direction:column}.ctrl{width:100%}
+.ctrl select,.ctrl input[type=date]{width:100%;font-size:.82rem;padding:7px 10px}
+.sm-row input[type=date]{min-width:100px}.btn{font-size:.82rem;padding:6px 14px}
+.tw table{min-width:500px}.cv{min-width:100px}.cq{width:75px}.cp{width:75px}.cs{width:75px}
+.sv{font-size:.8rem;padding-right:8px}
+.ffoot{flex-direction:column;gap:8px}.fbar{flex-wrap:wrap}
+.tbox{font-size:.88rem;padding:7px 16px;width:100%;text-align:center}
+.addb{width:100%}.mb{padding:22px 18px}
+}
+@media(max-width:480px){
+.tw table{min-width:420px}.cid{width:28px;font-size:.7rem}.cv{min-width:85px}
+.cq{width:60px}.cp{width:65px}.cs{width:65px}
+.tw select{font-size:.74rem;padding:5px 3px}
+.tw input[type=number]{font-size:.74rem;padding:5px 3px}
+.sv{font-size:.74rem;padding-right:4px}.ca{width:32px}.dlb{font-size:.88rem}
+}
+
+/* Backup bar */
+.bk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:10px;margin-top:10px;border-top:1px solid #e5e5ea}
+.bk-bar .bk-label{font-size:.8rem;color:#8e8e93;font-weight:500;white-space:nowrap}
+.bk-btn{background:none;border:1px solid #d1d1d6;color:#1d1d1f;padding:6px 14px;border-radius:8px;font-size:.82rem;cursor:pointer;transition:all .2s}
+.bk-btn:hover{background:#f5f5f7;border-color:#007aff;color:#007aff}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="card card-hd">
+<h1>🥬 蔬菜报价登记系统</h1>
+<div class="controls">
+<div class="ctrl"><label>📅 日期</label><input type="date" :value="curDate" @change="curDate=$event.target.value;onChange()"></div>
+<div class="ctrl"><label>🏢 归属方</label>
+<select :value="curDept" @change="curDept=$event.target.value;onChange()">
+<option value="">— 请选择 —</option>
+<option v-for="d in DEPTS" :key="d" :value="d">{{d}}</option>
+</select></div>
+</div>
+</div>
+
+<div class="card">
+<div class="sm-title">📊 汇总查询</div>
+<div class="sm-row">
+<label>起始</label><input type="date" v-model="sumStart">
+<label>结束</label><input type="date" v-model="sumEnd">
+<button class="btn btn-pri" @click="doSummary">查询</button>
+<button class="btn btn-sec" @click="clearSummary">清空</button>
+</div>
+<div class="sm-res" :class="{show: ss}">
+<table><thead><tr><th>日期</th><th>归属方</th><th style="text-align:right">总价(元)</th></tr></thead>
+<tbody>
+<tr v-for="r in sl" :key="r.d+'_'+r.dp"><td>{{r.d}}</td><td>{{r.dp}}</td><td style="text-align:right">{{r.t.toFixed(2)}}</td></tr>
+<tr class="gt" v-if="sl.length"><td colspan="2">合计</td><td style="text-align:right">{{st.toFixed(2)}}</td></tr>
+<tr v-if="!sl.length && ss"><td colspan="3" style="text-align:center;padding:24px;color:#8e8e93">{{sm}}</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<div class="emp" v-if="!curDate || !curDept">🥦 请先选择上方的 <strong>日期</strong> 和 <strong>归属方</strong>，然后开始录入报价</div>
+<template v-if="curDate && curDept">
+<div class="fbar">
+<div class="info">共 <span>{{rows.length}}</span> 项 · 本单合计：<span>¥{{dt.toFixed(2)}}</span></div>
+</div>
+<div class="tw">
+<table><thead><tr><th class="cid">#</th><th class="cv">菜品</th><th class="cq">数量(公斤)</th><th class="cp">单价(元/公斤)</th><th class="cs">小计(元)</th><th class="ca"></th></tr></thead>
+<tbody>
+<tr v-for="(r,i) in rows" :key="i" :id="'r'+i">
+<td class="cid">{{i+1}}</td>
+<td class="cv"><select :value="r.v" @change="onVeg(i,$event.target.value)"><option value="">— 选择 —</option><option v-for="v in av" :key="v" :value="v">{{v}}</option><option value="__c__">+ 自定义…</option></select></td>
+<td class="cq"><input type="number" step="0.01" min="0" placeholder="0" :value="r.q" @input="r.q=$event.target.value;recalc(i)"></td>
+<td class="cp"><input type="number" step="0.01" min="0" placeholder="0.00" :value="r.p" @input="r.p=$event.target.value;recalc(i)"></td>
+<td class="cs"><span class="sv">¥{{r.s.toFixed(2)}}</span></td>
+<td class="ca"><button class="dlb" v-if="i>=IR" @click="delRow(i)" title="删除">✕</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="ffoot"><button class="addb" @click="addRow">+ 新增一项</button><div class="tbox">本单总计 <span class="amt">¥{{dt.toFixed(2)}}</span></div></div>
+</template>
+</div>
+
+<div class="card">
+<div class="sm-title">💾 数据备份</div>
+<div class="bk-bar">
+<span class="bk-label">所有报价数据保存在浏览器中，建议定期导出备份</span>
+<button class="bk-btn" @click="exportData">📥 导出备份</button>
+<button class="bk-btn" @click="triggerImport">📤 导入恢复</button>
+<input type="file" ref="fileInput" accept=".json" style="display:none" @change="importData">
+</div>
+</div>
+
+</div>
+
+<div class="mol" :class="{show: ms}" @click.self="ms=false;pn=null">
+<div class="mb">
+<h3>✏️ 添加自定义菜品</h3>
+<input type="text" v-model="cn" placeholder="输入菜品名称…" maxlength="20" @keydown.enter="cf" id="ci">
+<div class="ma"><button class="btn btn-sec" @click="ms=false;pn=null">取消</button><button class="btn btn-pri" @click="cf">确定</button></div>
+</div>
+</div>
+
+<script>
+const { createApp, ref, computed, nextTick } = Vue;
+
+const VEGGIES = ["卤扒面","藕","西葫芦","香菜","青椒","西红柿","大葱","新蒜台","茄子","红萝卜","大蒜","鸡蛋","韭菜","绿豆芽","豆角王","排骨","干姜","土豆","葱头","蒜黄","洋白菜","白萝卜","长豆角","芹菜","小白菜","黄豆芽","新蒜"];
+const DEPTS = ["铁前","钢后","综合楼","玉泉岭"];
+const INIT_ROWS = 20;
+const STORE_PREFIX = "vd7_";
+const CUSTOM_KEY = "vc7";
+const VB_KEY = "vb7";
+
+createApp({
+  setup() {
+    const curDate = ref(localStorage.getItem("vld7") || "");
+    const curDept = ref(localStorage.getItem("vlp7") || "");
+    const rows = ref([]);
+    const customVeggies = ref([]);
+    const modalShow = ref(false);
+    const customName = ref("");
+    const pendingIdx = ref(null);
+    const sumStart = ref("");
+    const sumEnd = ref("");
+    const ss = ref(false);
+    const sl = ref([]);
+    const st = ref(0);
+    const sm = ref("");
+    const fileInput = ref(null);
+
+    function loadCustom() {
+      try { customVeggies.value = JSON.parse(localStorage.getItem(CUSTOM_KEY)) || []; }
+      catch(e) { customVeggies.value = []; }
+    }
+    function saveCustom() {
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(customVeggies.value));
+    }
+    loadCustom();
+
+    const allVeg = computed(() => VEGGIES.concat(customVeggies.value));
+    const dailyTotal = computed(() => rows.value.reduce((s, r) => s + r.s, 0));
+
+    function storeKey(d, dp) { return STORE_PREFIX + d + "_" + dp; }
+
+    function loadRows(d, dp) {
+      try { return JSON.parse(localStorage.getItem(storeKey(d, dp))) || []; }
+      catch(e) { return []; }
+    }
+
+    function initRows() {
+      const saved = loadRows(curDate.value, curDept.value);
+      if (saved.length) {
+        rows.value = saved;
+      } else {
+        rows.value = [];
+        for (let i = 0; i < INIT_ROWS; i++) rows.value.push({ v: "", q: "", p: "", s: 0 });
+      }
+    }
+
+    function saveRows() {
+      if (!curDate.value || !curDept.value) return;
+      const has = rows.value.some(r => r.v || r.q || r.p);
+      if (has) localStorage.setItem(storeKey(curDate.value, curDept.value), JSON.stringify(rows.value));
+      else localStorage.removeItem(storeKey(curDate.value, curDept.value));
+    }
+
+    if (!curDate.value) {
+      const d = new Date();
+      curDate.value = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    }
+    (function() {
+      const n = new Date();
+      sumStart.value = n.getFullYear() + "-" + String(n.getMonth()+1).padStart(2,"0") + "-01";
+      sumEnd.value = n.getFullYear() + "-" + String(n.getMonth()+1).padStart(2,"0") + "-" + String(n.getDate()).padStart(2,"0");
+    })();
+    if (curDate.value && curDept.value) initRows();
+
+    function onChange() {
+      localStorage.setItem("vld7", curDate.value);
+      localStorage.setItem("vlp7", curDept.value);
+      if (curDate.value && curDept.value) { initRows(); }
+      else { rows.value = []; }
+    }
+
+    function recalc(i) {
+      const q = parseFloat(rows.value[i].q) || 0;
+      const p = parseFloat(rows.value[i].p) || 0;
+      rows.value[i].s = Math.round(q * p * 100) / 100;
+      saveRows();
+    }
+
+    function onVeg(i, val) {
+      if (val === "__c__") {
+        pendingIdx.value = i;
+        customName.value = "";
+        modalShow.value = true;
+        nextTick(() => { document.getElementById("ci")?.focus(); });
+        return;
+      }
+      rows.value[i].v = val;
+      recalc(i);
+    }
+
+    function addRow() {
+      rows.value.push({ v: "", q: "", p: "", s: 0 });
+      nextTick(() => {
+        const el = document.getElementById("r" + (rows.value.length - 1));
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
+
+    function delRow(i) {
+      if (i < INIT_ROWS) return;
+      rows.value.splice(i, 1);
+      saveRows();
+    }
+
+    function confirmCustom() {
+      const n = customName.value.trim();
+      if (!n) { document.getElementById("ci")?.focus(); return; }
+      if (!customVeggies.value.includes(n)) {
+        customVeggies.value.push(n);
+        saveCustom();
+      }
+      if (pendingIdx.value !== null) {
+        rows.value[pendingIdx.value].v = n;
+        recalc(pendingIdx.value);
+      }
+      modalShow.value = false;
+      pendingIdx.value = null;
+      customName.value = "";
+    }
+
+    function doSummary() {
+      if (!sumStart.value || !sumEnd.value) { alert("请选择起始和结束日期"); return; }
+      if (sumEnd.value < sumStart.value) { alert("结束日期不能早于起始日期"); return; }
+      const s = new Date(sumStart.value), e = new Date(sumEnd.value);
+      const list = [], cur = new Date(s);
+      while (cur <= e) {
+        const ds = cur.getFullYear() + "-" + String(cur.getMonth()+1).padStart(2,"0") + "-" + String(cur.getDate()).padStart(2,"0");
+        for (const dp of DEPTS) {
+          const r = loadRows(ds, dp);
+          if (r.length) {
+            const t = r.reduce((a, x) => a + (parseFloat(x.s) || 0), 0);
+            if (t > 0) list.push({ d: ds, dp: dp, t: t });
+          }
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      ss.value = true;
+      if (!list.length) {
+        sl.value = []; st.value = 0;
+        sm.value = "该时间段内暂无报价数据";
+      } else {
+        sl.value = list; st.value = list.reduce((a, x) => a + x.t, 0);
+      }
+    }
+
+    function clearSummary() {
+      sumStart.value = ""; sumEnd.value = "";
+      ss.value = false; sl.value = []; st.value = 0;
+    }
+
+    // ====== Export / Import ======
+    function exportData() {
+      // Collect all data from localStorage
+      const data = { version: 1, exportedAt: new Date().toISOString(), records: {}, customVeggies: customVeggies.value };
+      // Get all keys that match our prefix
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(STORE_PREFIX)) {
+          try {
+            data.records[key] = JSON.parse(localStorage.getItem(key));
+          } catch(e) {}
+        }
+      }
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const now = new Date();
+      a.download = "蔬菜报价备份_" + now.getFullYear() + String(now.getMonth()+1).padStart(2,"0") + String(now.getDate()).padStart(2,"0") + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() {
+      if (fileInput.value) fileInput.value.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data.records && !data.version) { alert("文件格式不对，请选择正确的备份文件"); return; }
+          const count = Object.keys(data.records).length;
+          // Import records
+          for (const key in data.records) {
+            localStorage.setItem(key, JSON.stringify(data.records[key]));
+          }
+          // Import custom veggies
+          if (data.customVeggies && Array.isArray(data.customVeggies)) {
+            localStorage.setItem(CUSTOM_KEY, JSON.stringify(data.customVeggies));
+            loadCustom();
+          }
+          // Reload current form
+          if (curDate.value && curDept.value) initRows();
+          alert("导入成功！共恢复 " + count + " 条报价记录。");
+        } catch(err) {
+          alert("导入失败：" + err.message);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    return {
+      DEPTS, INIT_ROWS,
+      curDate, curDept, rows, ms: modalShow, cn: customName, pn: pendingIdx,
+      sumStart, sumEnd, ss, sl, st, sm, fileInput,
+      av: allVeg, dt: dailyTotal,
+      onChange, onVeg, recalc, addRow, delRow,
+      cf: confirmCustom, doSummary, clearSummary,
+      exportData, triggerImport, importData
+    };
+  }
+}).mount("#app");
+</script>
+</body>
+</html>
